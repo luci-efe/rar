@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}RAR - Ataques en México{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-flag"></i> Sitios Mexicanos Atacados</h2>
+        <p class="text-muted mb-0">Ataques registrados en México durante {{ year }}</p>
+    </div>
+    <div>
+        <a href="{{ url_for('export_mexico', year=year) }}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+        </a>
+        <div class="btn-group ms-2">
+            <a href="{{ url_for('mexico_tracker', year=year-1) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-chevron-left"></i> {{ year - 1 }}
+            </a>
+            <a href="{{ url_for('mexico_tracker', year=year+1) }}" class="btn btn-outline-secondary">
+                {{ year + 1 }} <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ attack_count }}</div>
+            <div class="stat-label">Ataques en México {{ year }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.cinepolis_attacks }}</div>
+            <div class="stat-label">Ataques Países Cinépolis</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.cinepolis_groups }}</div>
+            <div class="stat-label">Grupos Activos</div>
+        </div>
+    </div>
+</div>
+
+<!-- Mexican Attacks Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Ataques a Sitios Mexicanos durante {{ year }}</h5>
+        <div>
+            <button class="btn btn-sm btn-outline-primary" onclick="toggleCopyableText('text-mexico')">
+                <i class="bi bi-code"></i> Ver Texto
+            </button>
+            <button class="btn btn-sm btn-outline-success" onclick="copyToClipboard('text-mexico')">
+                <i class="bi bi-clipboard"></i> Copiar Tabla
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if html_table %}
+        <pre class="copyable-text" id="text-mexico">{{ text_table }}</pre>
+        <div class="table-container">
+            {{ html_table | safe }}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No hay ataques registrados en México para {{ year }}.
+            <br><br>
+            Los ataques se agregan automáticamente al generar reportes semanales que incluyan datos de México.
+            También puede hacer clic en "Actualizar Datos" en el menú superior para sincronizar con la API.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información</h5>
+    </div>
+    <div class="card-body">
+        <p>Esta tabla muestra todos los ataques de ransomware registrados contra organizaciones mexicanas durante {{ year }}.</p>
+        <p>Los datos se actualizan automáticamente cada vez que:</p>
+        <ul>
+            <li>Se genera un reporte semanal que incluye ataques a México</li>
+            <li>Se hace clic en "Actualizar Datos" en el menú</li>
+        </ul>
+        <p>Use el botón "Copiar Tabla" para copiar los datos en formato de tabla y pegarlos directamente en Word.</p>
+    </div>
+</div>
+{% endblock %}

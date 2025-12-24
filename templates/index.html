@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}RAR - Generar Reporte Semanal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-calendar-range"></i> Generar Reporte Semanal</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('generate_report') }}" method="POST">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="start_date" class="form-label">Fecha de Inicio</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date"
+                                   value="{{ start_date }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_date" class="form-label">Fecha de Fin</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date"
+                                   value="{{ end_date }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>Rangos Rápidos:</h6>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-secondary" onclick="setDateRange(7)">
+                                Última Semana
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="setDateRange(14)">
+                                Últimas 2 Semanas
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="setDateRange(30)">
+                                Último Mes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-gear"></i> Generar Reporte
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <p>Este sistema automatiza la generación del reporte semanal de ataques de ransomware.</p>
+                <h6>Tablas Generadas:</h6>
+                <ul>
+                    <li><strong>datos presentables</strong> - Datos completos en español</li>
+                    <li><strong>por grupo</strong> - Resumen de ataques por grupo</li>
+                    <li><strong>por país</strong> - Resumen de ataques por país</li>
+                    <li><strong>por sector</strong> - Resumen de ataques por sector</li>
+                    <li><strong>tabla word</strong> - Formato para documento Word</li>
+                </ul>
+                <h6>Características:</h6>
+                <ul>
+                    <li>Traducción automática de países, sectores y descripciones al español</li>
+                    <li>Exportación a Excel con múltiples hojas</li>
+                    <li>Tablas copiables para pegar directamente en Word</li>
+                    <li>Seguimiento automático de ataques en países de Cinépolis</li>
+                    <li>Seguimiento automático de ataques en México</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function setDateRange(days) {
+        const endDate = new Date();
+        const startDate = new Date();
+        startDate.setDate(endDate.getDate() - days + 1);
+
+        document.getElementById('end_date').value = endDate.toISOString().split('T')[0];
+        document.getElementById('start_date').value = startDate.toISOString().split('T')[0];
+    }
+</script>
+{% endblock %}

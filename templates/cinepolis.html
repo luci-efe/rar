@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}RAR - Seguimiento Países Cinépolis{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-globe"></i> Seguimiento Países Cinépolis</h2>
+        <p class="text-muted mb-0">Ataques en países donde Cinépolis tiene presencia - {{ year }}</p>
+    </div>
+    <div>
+        <a href="{{ url_for('export_cinepolis', year=year) }}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+        </a>
+        <div class="btn-group ms-2">
+            <a href="{{ url_for('cinepolis_tracker', year=year-1) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-chevron-left"></i> {{ year - 1 }}
+            </a>
+            <a href="{{ url_for('cinepolis_tracker', year=year+1) }}" class="btn btn-outline-secondary">
+                {{ year + 1 }} <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.cinepolis_attacks }}</div>
+            <div class="stat-label">Ataques Países Cinépolis</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.cinepolis_groups }}</div>
+            <div class="stat-label">Grupos Activos</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.mexican_attacks }}</div>
+            <div class="stat-label">Ataques en México</div>
+        </div>
+    </div>
+</div>
+
+<!-- Region Accordion -->
+<div class="accordion" id="regionsAccordion">
+    {% for region, region_data in html_data.items() %}
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#region-{{ loop.index }}">
+                <strong>{{ region }}</strong>
+                <span class="badge bg-primary ms-2">{{ region_data.total_attacks }} ataques</span>
+                <span class="badge bg-secondary ms-1">{{ region_data.total_groups }} grupos</span>
+            </button>
+        </h2>
+        <div id="region-{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+             data-bs-parent="#regionsAccordion">
+            <div class="accordion-body">
+                <div class="row">
+                    {% for country, country_data in region_data.countries.items() %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card country-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <strong>{{ country }}</strong>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-success"
+                                            onclick="copyToClipboard('text-{{ region }}-{{ country | replace(' ', '-') }}')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-primary">{{ country_data.total }} ataques</span>
+                                    <span class="badge bg-secondary">{{ country_data.groups }} grupos</span>
+                                </div>
+                                <!-- Simple table for viewing -->
+                                <pre class="copyable-text" id="text-{{ region }}-{{ country | replace(' ', '-') }}" style="display: none;">{{ country_data.text }}</pre>
+                                <div class="table-container" style="max-height: 200px;">
+                                    {{ country_data.table | safe }}
+                                </div>
+                                {% if country_data.formatted_text %}
+                                <hr>
+                                <small class="text-muted">Formato Word:</small>
+                                <button class="btn btn-sm btn-outline-primary ms-2"
+                                        onclick="copyToClipboard('word-{{ region }}-{{ country | replace(' ', '-') }}')">
+                                    <i class="bi bi-clipboard"></i> Copiar para Word
+                                </button>
+                                <pre class="copyable-text" id="word-{{ region }}-{{ country | replace(' ', '-') }}" style="display: none;">{{ country_data.formatted_text }}</pre>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <p class="text-muted">No hay ataques registrados en esta región.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Países Monitoreados</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for region, countries in regions.items() %}
+            <div class="col-md-3">
+                <h6>{{ region }}</h6>
+                <ul class="list-unstyled">
+                    {% for country in countries %}
+                    <li><i class="bi bi-geo-alt"></i> {{ country }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

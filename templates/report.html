@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}RAR - Reporte Generado{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+</div>
+<a href="{{ url_for('index') }}" class="btn btn-primary">
+    <i class="bi bi-arrow-left"></i> Volver
+</a>
+{% else %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Reporte: {{ start_date.strftime('%d/%m/%Y') }} - {{ end_date.strftime('%d/%m/%Y') }}</h2>
+        <p class="text-muted mb-0">{{ attack_count }} ataques registrados</p>
+    </div>
+    <div>
+        <a href="{{ url_for('download_file', filename=excel_filename) }}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Nuevo Reporte
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number">{{ stats.total_attacks }}</div>
+            <div class="stat-label">Ataques Totales</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number">{{ stats.unique_groups }}</div>
+            <div class="stat-label">Grupos Participantes</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number">{{ stats.unique_countries }}</div>
+            <div class="stat-label">Países Afectados</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number">{{ tracker_stats.mexican_attacks }}</div>
+            <div class="stat-label">Ataques México (Año)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+{% if charts %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-bar-chart-fill"></i> Gráficas del Reporte</h5>
+    </div>
+    <div class="card-body">
+        <ul class="nav nav-tabs mb-3" id="charts-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="chart-grupos-tab" data-bs-toggle="tab"
+                        data-bs-target="#chart-grupos" type="button" role="tab">
+                    Por Grupo
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="chart-paises-tab" data-bs-toggle="tab"
+                        data-bs-target="#chart-paises" type="button" role="tab">
+                    Por País
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="chart-sectores-tab" data-bs-toggle="tab"
+                        data-bs-target="#chart-sectores" type="button" role="tab">
+                    Por Sector (Pie)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="chart-sectores-bar-tab" data-bs-toggle="tab"
+                        data-bs-target="#chart-sectores-bar" type="button" role="tab">
+                    Por Sector (Barras)
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content" id="charts-content">
+            <div class="tab-pane fade show active" id="chart-grupos" role="tabpanel">
+                <div class="text-center">
+                    <img src="{{ charts.grupos.base64 }}" class="img-fluid chart-img" alt="Ataques por grupo">
+                    <div class="mt-2">
+                        <a href="{{ url_for('download_file', filename='chart_grupos.png') }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Descargar PNG
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="chart-paises" role="tabpanel">
+                <div class="text-center">
+                    <img src="{{ charts.paises.base64 }}" class="img-fluid chart-img" alt="Ataques por país">
+                    <div class="mt-2">
+                        <a href="{{ url_for('download_file', filename='chart_paises.png') }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Descargar PNG
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="chart-sectores" role="tabpanel">
+                <div class="text-center">
+                    <img src="{{ charts.sectores_pie.base64 }}" class="img-fluid chart-img" alt="Sectores afectados (pie)">
+                    <div class="mt-2">
+                        <a href="{{ url_for('download_file', filename='chart_sectores.png') }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Descargar PNG
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="chart-sectores-bar" role="tabpanel">
+                <div class="text-center">
+                    <img src="{{ charts.sectores_bar.base64 }}" class="img-fluid chart-img" alt="Sectores afectados (barras)">
+                    <div class="mt-2">
+                        <a href="{{ url_for('download_file', filename='chart_sectores_bar.png') }}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Descargar PNG
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tables Navigation -->
+<ul class="nav nav-pills mb-3" id="tables-tab" role="tablist">
+    {% for name, html in tables.items() %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if loop.first %}active{% endif %}"
+                id="tab-{{ loop.index }}"
+                data-bs-toggle="pill"
+                data-bs-target="#content-{{ loop.index }}"
+                type="button" role="tab">
+            {{ name }}
+        </button>
+    </li>
+    {% endfor %}
+</ul>
+
+<!-- Tables Content -->
+<div class="tab-content" id="tables-content">
+    {% for name, html in tables.items() %}
+    <div class="tab-pane fade {% if loop.first %}show active{% endif %}"
+         id="content-{{ loop.index }}" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ name }}</h5>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="toggleCopyableText('text-{{ loop.index }}')">
+                        <i class="bi bi-code"></i> Ver Texto
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="copyToClipboard('text-{{ loop.index }}')">
+                        <i class="bi bi-clipboard"></i> Copiar
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <pre class="copyable-text" id="text-{{ loop.index }}">{{ text_tables[name] }}</pre>
+                <div class="table-container">
+                    {{ html | safe }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endif %}
+{% endblock %}
